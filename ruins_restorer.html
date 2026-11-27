@@ -918,7 +918,7 @@ document.getElementById('answerInput').addEventListener('keydown',e=>{if(e.key==
 
 // ===== UI HELPERS =====
 function show(id){document.getElementById(id).classList.add('show');}
-function hide(id){document.getElementById(id).classList.remove('show');}
+function hide(id){const el=document.getElementById(id);if(el)el.classList.remove('show');}
 function hideScreen(id){document.getElementById(id).classList.remove('show');}
 
 function showMenu(){
@@ -971,7 +971,7 @@ function loadLevel(idx){
   document.getElementById('hudObj').textContent='เดินไปยัง ⬥ แล้วกดปุ่ม 📐';
   document.getElementById('coinCount').textContent=G.coins;
   updateProgress();
-  ['menuScreen','levelScreen','successPop','measureOverlay','finalPop'].forEach(hide);
+  ['menuScreen','levelScreen','measureOverlay','finalPop','unlockPop'].forEach(hide);
   show('topHud'); show('unlockStrip'); show('controls');
   show('introPop');
   document.getElementById('introIcon').textContent=G.level.icon;
