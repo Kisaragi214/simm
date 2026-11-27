@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ruins Restorer Sim</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0a0d08;overflow:hidden;touch-action:none}
+body{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;font-family:Georgia,serif;max-width:480px;margin:0 auto}
+
+/* ── TOP HUD ── */
+#topHud{width:100%;background:linear-gradient(180deg,#0d1f0a,#0a1808);border-bottom:2px solid #2a4a1a;padding:8px 12px;display:none;flex-shrink:0}
+#topHud.show{display:block}
+.hud-row1{display:flex;justify-content:space-between;align-items:center}
+.hud-lvl{font-size:11px;color:#5a9c3a;letter-spacing:1px}
+.hud-name{font-size:14px;color:#d4a843;font-weight:bold}
+.hud-coins{font-size:13px;color:#d4a843}
+.progress-bar-wrap{margin-top:5px;background:#0a1208;border-radius:6px;height:8px;border:1px solid #2a4a1a;overflow:hidden}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,#3a7020,#d4a843);border-radius:6px;transition:width 0.5s}
+.hud-obj{font-size:11px;color:#5a8a3a;margin-top:3px}
+
+/* ── GAME CANVAS ── */
+#gameCanvas{display:block;flex-shrink:0;image-rendering:pixelated}
+
+/* ── UNLOCK STRIP ── */
+#unlockStrip{width:100%;background:#060f04;border-top:2px solid #1a3010;border-bottom:1px solid #1a3010;display:none;flex-shrink:0;padding:4px 6px}
+#unlockStrip.show{display:flex;align-items:center;gap:4px;overflow-x:auto}
+.piece-slot{width:34px;height:34px;border:1.5px solid #1a3010;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:17px;background:#0a1208;flex-shrink:0;transition:all 0.3s}
+.piece-slot.unlocked{border-color:#d4a843;background:#1a1408;animation:glow-pulse 1s ease-out}
+@keyframes glow-pulse{0%{box-shadow:0 0 12px #d4a843}100%{box-shadow:none}}
+.strip-label{font-size:9px;color:#3a6020;writing-mode:vertical-rl;text-align:center;padding:0 2px;flex-shrink:0}
+
+/* ── TOUCH CONTROLS ── */
+#controls{width:100%;background:#060f04;border-top:2px solid #1a3010;display:none;flex-shrink:0;padding:10px}
+#controls.show{display:flex;align-items:center;justify-content:space-between}
+.dpad{display:grid;grid-template-columns:44px 44px 44px;grid-template-rows:44px 44px 44px;gap:3px}
+.dpad-btn{background:linear-gradient(135deg,#1a2a10,#2a4a18);border:1.5px solid #3a6020;border-radius:8px;color:#90cc60;font-size:18px;cursor:pointer;user-select:none;display:flex;align-items:center;justify-content:center;transition:background 0.1s;-webkit-user-select:none}
+.dpad-btn:active,.dpad-btn.pressed{background:linear-gradient(135deg,#2a4a18,#4a7a28)}
+.dpad-center{background:transparent;border-color:transparent}
+.action-col{display:flex;flex-direction:column;align-items:center;gap:8px}
+.action-btn{background:linear-gradient(135deg,#2a2010,#4a4020);border:2px solid #8a7030;border-radius:50%;color:#d4a843;font-size:22px;cursor:pointer;width:62px;height:62px;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none}
+.action-btn:active{background:linear-gradient(135deg,#4a4020,#6a6030)}
+.action-btn.disabled{opacity:0.4}
+.secondary-btn{background:linear-gradient(135deg,#0d1a08,#1a3010);border:1px solid #2a5010;border-radius:6px;color:#5a8a3a;font-size:11px;padding:6px 10px;cursor:pointer;text-align:center;user-select:none;-webkit-user-select:none}
+.secondary-btn:active{background:linear-gradient(135deg,#1a3010,#2a5010)}
+
+/* ── SCREENS ── */
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:50;padding:16px;max-width:480px;margin:0 auto;left:50%;transform:translateX(-50%)}
+.screen.show{display:flex}
+
+#menuScreen{background:linear-gradient(180deg,#060f04,#0d1a08,#120d1a)}
+.game-title{font-size:36px;color:#d4a843;text-shadow:0 0 16px #d4a843;letter-spacing:3px;text-align:center}
+.game-sub{font-size:12px;color:#5a9c3a;letter-spacing:2px;margin-bottom:6px;text-align:center}
+.game-sub2{font-size:11px;color:#3a6020;margin-bottom:28px;text-align:center}
+.menu-btn{background:linear-gradient(135deg,#1a3010,#2a5020);border:2px solid #4a8030;color:#d4f0a0;padding:14px;font-size:16px;border-radius:8px;cursor:pointer;width:100%;margin:5px 0;font-family:Georgia,serif;transition:all 0.2s;text-align:center}
+.menu-btn:active{background:linear-gradient(135deg,#2a5020,#4a8030)}
+.temple-preview{font-size:36px;margin:8px 0;text-align:center}
+.ruin-preview{font-size:14px;color:#3a5a2a;margin-bottom:6px;text-align:center}
+
+/* Measure overlay */
+#measureOverlay{position:fixed;inset:0;background:#000c;display:none;z-index:40;flex-direction:column;max-width:480px;margin:0 auto;left:50%;transform:translateX(-50%)}
+#measureOverlay.show{display:flex}
+.meas-top{background:#0d1a08;border-bottom:2px solid #2a5010;padding:10px 14px}
+.meas-title{color:#d4a843;font-size:15px;font-weight:bold}
+.meas-given{font-size:12px;color:#70aa50;margin-top:4px}
+#diagCanvas{display:block;background:#050d04;flex:1}
+.meas-bottom{background:#0a1408;border-top:2px solid #1a4010;padding:10px 14px}
+.meas-formula{font-size:12px;color:#70a850;font-style:italic;margin-bottom:8px}
+.answer-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.answer-row label{color:#8ab870;font-size:13px;white-space:nowrap}
+#answerInput{background:#060f04;border:2px solid #2a6020;color:#d4f0a0;padding:8px;font-size:16px;border-radius:6px;flex:1;font-family:Georgia,serif;text-align:center}
+#answerInput:focus{outline:none;border-color:#d4a843}
+.meas-btns{display:flex;gap:8px}
+#submitBtn{background:linear-gradient(135deg,#1a4010,#3a7020);border:2px solid #4a9030;color:#d4f0a0;padding:10px;font-size:14px;border-radius:6px;cursor:pointer;flex:1;font-family:Georgia,serif}
+#hintBtn{background:linear-gradient(135deg,#1a1808,#2a2a10);border:1.5px solid #4a4820;color:#8a8850;padding:10px;font-size:13px;border-radius:6px;cursor:pointer;font-family:Georgia,serif}
+#closeMeasBtn{background:transparent;border:1px solid #2a3020;color:#4a5a40;padding:10px;font-size:13px;border-radius:6px;cursor:pointer;font-family:Georgia,serif}
+#answerFeedback{font-size:12px;min-height:16px;margin-top:4px;color:#5a8a40}
+#answerFeedback.wrong{color:#e05050}
+#answerFeedback.correct{color:#70e070}
+#hintText{font-size:11px;color:#5a7a40;margin-top:4px;min-height:14px}
+
+/* Unlock popup */
+#unlockPop{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:60;max-width:480px;margin:0 auto;left:50%;transform:translateX(-50%)}
+#unlockPop.show{display:flex}
+.unlock-box{background:linear-gradient(135deg,#0d2008,#1a1a08);border:3px solid #d4a843;border-radius:14px;padding:28px 24px;text-align:center;width:280px}
+.unlock-icon{font-size:52px;margin-bottom:8px;animation:bounce 0.6s ease}
+@keyframes bounce{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+.unlock-title{font-size:18px;color:#d4a843;margin-bottom:4px}
+.unlock-piece{font-size:14px;color:#90cc60;margin-bottom:6px}
+.unlock-coins{font-size:16px;color:#d4a843;margin-bottom:16px}
+.unlock-next{background:linear-gradient(135deg,#1a4010,#3a7020);border:2px solid #d4a843;color:#d4f0a0;padding:11px 24px;font-size:15px;border-radius:8px;cursor:pointer;font-family:Georgia,serif;width:100%}
+.unlock-next:active{background:linear-gradient(135deg,#3a7020,#5a9030)}
+
+/* Final unlock popup */
+#finalPop{position:fixed;inset:0;background:#000e;display:none;align-items:center;justify-content:center;z-index:70;max-width:480px;margin:0 auto;left:50%;transform:translateX(-50%)}
+#finalPop.show{display:flex}
+.final-box{background:linear-gradient(135deg,#0a1a08,#1a0d2a);border:3px solid #d4a843;border-radius:16px;padding:32px 24px;text-align:center;width:300px}
+.final-icon{font-size:60px;margin-bottom:12px}
+.final-title{font-size:24px;color:#d4a843;margin-bottom:8px}
+.final-text{font-size:13px;color:#90cc60;margin-bottom:6px;line-height:1.6}
+.final-score{font-size:18px;color:#d4a843;margin:10px 0 18px}
+.final-menu{background:linear-gradient(135deg,#2a1a40,#4a2a60);border:2px solid #d4a843;color:#d4f0a0;padding:11px;font-size:14px;border-radius:8px;cursor:pointer;font-family:Georgia,serif;width:100%;margin-top:6px}
+
+/* Intro popup */
+#introPop{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:55;max-width:480px;margin:0 auto;left:50%;transform:translateX(-50%)}
+#introPop.show{display:flex}
+.intro-box{background:linear-gradient(135deg,#0d1a08,#121208);border:2px solid #3a7020;border-radius:12px;padding:22px;text-align:center;width:280px}
+.intro-icon{font-size:38px;margin-bottom:8px}
+.intro-lvl{font-size:11px;color:#5a9c3a;letter-spacing:2px}
+.intro-name{font-size:17px;color:#d4a843;margin:4px 0}
+.intro-topic{font-size:11px;color:#4a8020;margin-bottom:10px}
+.intro-txt{font-size:12px;color:#80b060;line-height:1.6;margin-bottom:14px;white-space:pre-line}
+.intro-start{background:linear-gradient(135deg,#1a4010,#3a7020);border:2px solid #5a9c3a;color:#d4f0a0;padding:10px;font-size:14px;border-radius:8px;cursor:pointer;font-family:Georgia,serif;width:100%}
+</style>
+</head>
+<body>
+
+<!-- TOP HUD -->
+<div id="topHud">
+  <div class="hud-row1">
+    <div>
+      <div class="hud-lvl" id="hudLvl">งาน 1/10</div>
+      <div class="hud-name" id="hudName">THE STONE PILLAR</div>
+    </div>
+    <div class="hud-coins">🪙 <span id="coinCount">0</span></div>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill" style="width:0%"></div></div>
+  <div class="hud-obj" id="hudObj">เดินไปยัง ⬥ แล้วกดปุ่ม 📐</div>
+</div>
+
+<!-- GAME CANVAS -->
+<canvas id="gameCanvas"></canvas>
+
+<!-- UNLOCK STRIP -->
+<div id="unlockStrip">
+  <div class="strip-label">ปลดล็อก</div>
+  <div class="piece-slot" id="slot0">🏛️</div>
+  <div class="piece-slot" id="slot1">🔔</div>
+  <div class="piece-slot" id="slot2">⛩️</div>
+  <div class="piece-slot" id="slot3">🗼</div>
+  <div class="piece-slot" id="slot4">🔭</div>
+  <div class="piece-slot" id="slot5">🌉</div>
+  <div class="piece-slot" id="slot6">🛕</div>
+  <div class="piece-slot" id="slot7">🏯</div>
+  <div class="piece-slot" id="slot8">🏚️</div>
+  <div class="piece-slot" id="slot9">👑</div>
+</div>
+
+<!-- TOUCH CONTROLS -->
+<div id="controls">
+  <div class="dpad">
+    <div></div>
+    <button class="dpad-btn" id="btnUp" ontouchstart="padStart(0,-1,this)" ontouchend="padEnd(this)" onmousedown="padStart(0,-1,this)" onmouseup="padEnd(this)">▲</button>
+    <div></div>
+    <button class="dpad-btn" id="btnLeft" ontouchstart="padStart(-1,0,this)" ontouchend="padEnd(this)" onmousedown="padStart(-1,0,this)" onmouseup="padEnd(this)">◄</button>
+    <div class="dpad-center"></div>
+    <button class="dpad-btn" id="btnRight" ontouchstart="padStart(1,0,this)" ontouchend="padEnd(this)" onmousedown="padStart(1,0,this)" onmouseup="padEnd(this)">►</button>
+    <div></div>
+    <button class="dpad-btn" id="btnDown" ontouchstart="padStart(0,1,this)" ontouchend="padEnd(this)" onmousedown="padStart(0,1,this)" onmouseup="padEnd(this)">▼</button>
+    <div></div>
+  </div>
+  <div class="action-col">
+    <button class="action-btn disabled" id="measureBtn" ontouchstart="tryMeasure()" onmousedown="tryMeasure()">📐</button>
+    <button class="secondary-btn" onclick="showNotebook()">📒</button>
+    <button class="secondary-btn" onclick="showMenu()">☰</button>
+  </div>
+</div>
+
+<!-- MAIN MENU -->
+<div class="screen show" id="menuScreen">
+  <div class="temple-preview" id="menuTemple">🏚️</div>
+  <div class="ruin-preview" id="menuRuinText">วิหารในสภาพพังทลาย</div>
+  <div class="game-title">RUINS RESTORER</div>
+  <div class="game-sub">ฟื้นฟูวิหารโบราณด้วยวิชาตรีโกณมิติ</div>
+  <div class="game-sub2">แก้โจทย์ → ปลดล็อกชิ้นส่วน → วิหารคืนชีพ!</div>
+  <button class="menu-btn" onclick="startGame()">▶ เริ่มฟื้นฟู</button>
+  <button class="menu-btn" onclick="goLevelSelect()">📋 เลือกงาน</button>
+  <button class="menu-btn" onclick="howToPlay()">❓ วิธีเล่น</button>
+</div>
+
+<!-- LEVEL SELECT as modal overlay -->
+<div class="screen" id="levelScreen" style="background:#000b">
+  <div style="background:#0d1a08;border:2px solid #2a5010;border-radius:12px;padding:20px;width:100%;max-width:360px">
+    <div style="font-size:18px;color:#d4a843;text-align:center;margin-bottom:14px">📋 เลือกงาน</div>
+    <div id="levelGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
+    <button class="menu-btn" style="margin-top:12px" onclick="hideScreen('levelScreen')">← กลับ</button>
+  </div>
+</div>
+
+<!-- INTRO POPUP -->
+<div id="introPop">
+  <div class="intro-box">
+    <div class="intro-icon" id="introIcon">🏛️</div>
+    <div class="intro-lvl" id="introLvlNum"></div>
+    <div class="intro-name" id="introName"></div>
+    <div class="intro-topic" id="introTopic"></div>
+    <div class="intro-txt" id="introTxt"></div>
+    <button class="intro-start" onclick="startPlay()">เริ่มงาน!</button>
+  </div>
+</div>
+
+<!-- MEASURE OVERLAY -->
+<div id="measureOverlay">
+  <div class="meas-top">
+    <div class="meas-title" id="mTitle">📐 วัดมุม</div>
+    <div class="meas-given" id="mGiven"></div>
+  </div>
+  <canvas id="diagCanvas"></canvas>
+  <div class="meas-bottom">
+    <div class="meas-formula" id="mFormula"></div>
+    <div class="answer-row">
+      <label>คำตอบ:</label>
+      <input type="number" id="answerInput" placeholder="?" step="0.01" inputmode="decimal">
+      <span style="color:#5a8a3a;font-size:13px">ม.</span>
+    </div>
+    <div class="meas-btns">
+      <button id="submitBtn" onclick="checkAnswer()">✓ ยืนยัน</button>
+      <button id="hintBtn" onclick="showHint()">💡 ใบ้</button>
+      <button id="closeMeasBtn" onclick="closeMeasure()">✕</button>
+    </div>
+    <div id="answerFeedback"></div>
+    <div id="hintText"></div>
+  </div>
+</div>
+
+<!-- UNLOCK POPUP -->
+<div id="unlockPop">
+  <div class="unlock-box">
+    <div class="unlock-icon" id="unlockIcon">🏛️</div>
+    <div class="unlock-title">ปลดล็อกสำเร็จ!</div>
+    <div class="unlock-piece" id="unlockPiece">เสาหินด้านหน้า</div>
+    <div class="unlock-coins" id="unlockCoins">+100 🪙</div>
+    <button class="unlock-next" id="unlockNextBtn" onclick="afterUnlock()">ต่อไป →</button>
+  </div>
+</div>
+
+<!-- FINAL POPUP -->
+<div id="finalPop">
+  <div class="final-box">
+    <div class="final-icon">👑</div>
+    <div class="final-title">วิหารคืนชีพ!</div>
+    <div class="final-text">คุณฟื้นฟูวิหารโบราณสำเร็จแล้ว!\nทักษะตรีโกณมิติของคุณยอดเยี่ยมมาก</div>
+    <div class="final-score">🪙 <span id="finalCoins">0</span> คะแนน</div>
+    <button class="final-menu" onclick="showMenu()">🏠 กลับหน้าหลัก</button>
+    <button class="final-menu" style="margin-top:6px" onclick="restartGame()">🔄 เล่นใหม่</button>
+  </div>
+</div>
+
+<script>
+// ===== LEVEL DATA =====
+const LEVELS = [
+  {id:1,name:"THE STONE PILLAR",nameTH:"เสาหินหน้าวิหาร",topic:"มุมเงย tan 45°",icon:"🏛️",
+   piece:"เสาหินด้านหน้า",coins:100,
+   intro:"วิหารพัง... เสาหินโบราณหักโค่น\nวัดความสูงเพื่อสั่งทำเสาใหม่!",
+   grid:[
+    [0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,3,3,3,3,3,3,3,0,0],
+    [0,0,0,3,0,0,0,0,0,3,0,0],
+    [0,1,1,1,1,9,1,1,5,10,1,0],
+    [0,0,0,3,0,0,0,0,0,3,0,0],
+    [0,0,0,3,3,3,3,3,3,3,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0]
+   ],
+   start:{x:1,y:3},measureAt:{x:5,y:3},
+   math:{ans:20,tol:0.5,formula:'h = d × tan θ',
+     given:'ระยะห่าง = 20 ม., มุมเงย = 45°',find:'ความสูงเสาหิน',
+     steps:['h = 20 × tan 45°','h = 20 × 1','h = 20 เมตร']},
+   measure:{type:'elevation',angle:45,dist:20,obj:'เสาหิน'},
+   hints:['h = d × tan θ','tan 45° = 1','h = 20 × 1 = 20']
+  },
+  {id:2,name:"THE BELL TOWER",nameTH:"หอระฆัง",topic:"มุมเงย tan 30°",icon:"🔔",
+   piece:"หอระฆังโบราณ",coins:120,
+   intro:"หอระฆังพัง ต้องสร้างใหม่\nวัดความสูงเพื่อออกแบบ!",
+   grid:[
+    [0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,2,2,2,2,2,2,2,2,2,2,0],
+    [0,2,0,0,0,0,0,0,0,0,2,0],
+    [0,1,9,1,1,1,1,1,5,10,2,0],
+    [0,2,0,0,0,0,0,0,0,0,2,0],
+    [0,2,2,2,2,2,2,2,2,2,2,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0]
+   ],
+   start:{x:1,y:3},measureAt:{x:2,y:3},
+   math:{ans:10*Math.sqrt(3),tol:0.5,formula:'h = d × tan θ',
+     given:'ระยะห่าง = 30 ม., มุมเงย = 30°',find:'ความสูงหอระฆัง',
+     steps:['h = 30 × tan 30°','h = 30 × 1/√3','h = 10√3 ≈ 17.32 เมตร']},
+   measure:{type:'elevation',angle:30,dist:30,obj:'หอระฆัง'},
+   hints:['h = d × tan θ','tan 30° = 1/√3 ≈ 0.577','h = 30/√3 = 10√3 ≈ 17.32']
+  },
+  {id:3,name:"THE HILLTOP ALTAR",nameTH:"แท่นบูชา",topic:"มุมเงย tan 60°",icon:"⛩️",
+   piece:"แท่นบูชายอดเนิน",coins:140,
+   intro:"แท่นบูชาบนเนินถูกทำลาย\nวัดความสูงเพื่อบูรณะ!",
+   grid:[
+    [0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,2,2,2,2,0,0,0,0,0,0,0],
+    [0,2,2,2,2,0,1,1,5,1,0,0],
+    [0,1,1,9,2,0,1,10,1,1,0,0],
+    [0,2,2,2,2,0,1,1,1,1,0,0],
+    [0,2,2,2,2,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0]
+   ],
+   start:{x:1,y:3},measureAt:{x:3,y:3},
+   math:{ans:12*Math.sqrt(3),tol:0.5,formula:'h = d × tan θ',
+     given:'ระยะห่าง = 12 ม., มุมเงย = 60°',find:'ความสูงแท่นบูชา',
+     steps:['h = 12 × tan 60°','h = 12 × √3','h = 12√3 ≈ 20.78 เมตร']},
+   measure:{type:'elevation',angle:60,dist:12,obj:'แท่นบูชา'},
+   hints:['h = d × tan θ','tan 60° = √3 ≈ 1.732','h = 12√3 ≈ 20.78']
+  },
+  {id:4,name:"THE WATCHTOWER",nameTH:"หอคอยเฝ้ายาม",topic:"มุมก้ม หาระยะทาง",icon:"🗼",
+   piece:"หอคอยเฝ้ายาม",coins:160,
+   intro:"ต้องสร้างหอคอยริมหน้าผา\nวัดระยะจากยอดหอถึงจุดเฝ้า!",
+   grid:[
+    [0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,3,3,3,3,3,3,0,0],
+    [0,1,1,1,9,3,0,0,10,3,0,0],
+    [0,0,0,0,3,3,3,3,3,3,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0]
+   ],
+   start:{x:1,y:3},measureAt:{x:4,y:3},
+   math:{ans:40*Math.sqrt(3),tol:0.6,formula:'d = h / tan θ',
+     given:'ความสูง = 40 ม., มุมก้ม = 30°',find:'ระยะห่างแนวราบ',
+     steps:['d = h / tan θ','d = 40 / tan 30°','d = 40√3 ≈ 69.28 เมตร']},
+   measure:{type:'depression',angle:30,height:40,obj:'จุดเฝ้า'},
+   hints:['d = h / tan θ','tan 30° = 1/√3','d = 40 × √3 ≈ 69.28']
+  },
+  {id:5,name:"THE TELESCOPE",nameTH:"กล้องสำรวจ",topic:"ระดับสายตา",icon:"🔭",
+   piece:"กล้องสำรวจยุคโบราณ",coins:180,
+   intro:"กล้องวัดมุมของนักสำรวจ\nอยู่สูง 1.5 ม. อย่าลืมนำมาบวก!",
+   grid:[
+    [0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,1,1,1,1,1,1,1,1,1,1,0],
+    [0,1,0,0,0,0,0,0,0,0,1,0],
+    [0,1,9,1,1,1,1,5,10,1,1,0],
+    [0,1,0,0,0,0,0,0,0,0,1,0],
+    [0,1,1,1,1,1,1,1,1,1,1,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0]
+   ],
+   start:{x:1,y:3},measureAt:{x:2,y:3},
+   math:{ans:25.5,tol:0.5,formula:'H = d×tan θ + ระดับสายตา',
+     given:'d = 24 ม., มุม = 45°, ระดับสายตา = 1.5 ม.',find:'ความสูงทั้งหมดของเสา',
+     steps:['h = 24 × tan 45° = 24','H = 24 + 1.5 = 25.5 เมตร']},
+   measure:{type:'elevation_eye',angle:45,dist:24,eyeH:1.5,obj:'เสาหลัก'},
+   hints:['H = d×tan θ + ระดับสายตา','ระดับสายตา = 1.5 ม.','H = 24 + 1.5 = 25.5']
+  },
+  {id:6,name:"THE BRIDGE",nameTH:"สะพานโบราณ",topic:"มุมก้ม หาความกว้าง",icon:"🌉",
+   piece:"สะพานข้ามเหว",coins:200,
+   intro:"สะพานข้ามเหวพัง\nวัดความกว้างเหวเพื่อสร้างสะพานใหม่!",
+   grid:[
+    [0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,2,2,2,2,0,0,0,2,2,2,0],
+    [0,1,1,9,2,0,4,4,2,10,1,0],
+    [0,2,2,2,2,0,4,4,2,2,2,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0]
+   ],
+   start:{x:1,y:3},measureAt:{x:3,y:3},
+   math:{ans:54,tol:0.5,formula:'d = h / tan θ',
+     given:'ความสูง = 54 ม., มุมก้ม = 45°',find:'ความกว้างเหว',
+     steps:['d = 54 / tan 45°','d = 54 / 1','d = 54 เมตร']},
+   measure:{type:'depression',angle:45,height:54,obj:'ปากเหวฝั่งตรงข้าม'},
+   hints:['d = h / tan θ','tan 45° = 1','d = 54 / 1 = 54'],
+   hasBridge:true
+  },
+  {id:7,name:"THE PAGODA",nameTH:"เจดีย์โบราณ",topic:"วัด 2 ตำแหน่ง",icon:"🛕",
+   piece:"เจดีย์ยอดทอง",coins:240,
+   intro:"เจดีย์ต้องการยอดทอง\nวัดมุมจาก 2 จุด แล้วตั้งสมการ!",
+   grid:[
+    [0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,1,1,1,1,1,1,1,1,1,1,0],
+    [0,1,2,2,2,5,2,2,2,2,1,0],
+    [0,9,1,1,1,9,1,10,1,1,1,0],
+    [0,1,2,2,2,5,2,2,2,2,1,0],
+    [0,1,1,1,1,1,1,1,1,1,1,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0]
+   ],
+   start:{x:1,y:3},measureAt:{x:0,y:3},measureAt2:{x:5,y:3},
+   math:{ans:10*Math.sqrt(3),tol:0.5,formula:'ระบบสมการ 2 จุด',
+     given:'จุด1: มุม30°, จุด2: มุม60°, ห่างกัน 20 ม.',find:'ความสูงเจดีย์',
+     steps:['จากจุด2: h = x√3','จากจุด1: h = (x+20)/√3','x=10, h=10√3≈17.32 ม.']},
+   measure:{type:'two_point',angle1:30,angle2:60,delta:20,obj:'เจดีย์'},
+   hints:['ตั้งสมการ h=x·tan60° และ h=(x+20)·tan30°','แก้สมการ: 3x=x+20 → x=10','h=10√3≈17.32'],
+   twoPoint:true
+  },
+  {id:8,name:"THE TWIN TOWERS",nameTH:"หอคอยคู่",topic:"มุมก้ม ความสูงต่างกัน",icon:"🏯",
+   piece:"หอคอยคู่ตะวันออก",coins:260,
+   intro:"หอคอยคู่โบราณ\nหอ A = 50 ม. ใช้มุมก้มหาความสูงหอ B",
+   grid:[
+    [0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,2,2,2,2,2,2,2,2,2,2,0],
+    [0,2,5,2,2,2,2,2,5,2,2,0],
+    [0,2,9,1,1,1,1,1,5,10,2,0],
+    [0,2,5,2,2,2,2,2,5,2,2,0],
+    [0,2,2,2,2,2,2,2,2,2,2,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0]
+   ],
+   start:{x:3,y:5},measureAt:{x:2,y:3},
+   math:{ans:50-10*Math.sqrt(3),tol:0.6,formula:'hB = hA - d × tan θ',
+     given:'หอA=50ม., ระยะ=30ม., มุมก้ม=30°',find:'ความสูงหอ B',
+     steps:['Δh = 30 × tan 30° = 10√3','hB = 50 - 10√3 ≈ 32.68 เมตร']},
+   measure:{type:'tower_depression',angle:30,dist:30,heightA:50,obj:'ยอดหอ B'},
+   hints:['Δh = d × tan θ','Δh = 10√3 ≈ 17.32','hB = 50 - 10√3 ≈ 32.68']
+  },
+  {id:9,name:"THE HIDDEN TEMPLE",nameTH:"วิหารลับ",topic:"สิ่งกีดขวาง ระยะรวม",icon:"🏚️",
+   piece:"วิหารลับด้านใน",coins:280,
+   intro:"กำแพงขวาง วิหารอยู่ด้านหลัง\nระยะรวม = 15+15 = 30 ม. จากผู้สำรวจ",
+   grid:[
+    [0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,2,2,2,2,2,2,2,2,2,2,0],
+    [0,2,2,2,3,3,3,3,2,2,2,0],
+    [0,1,1,9,3,0,5,3,10,1,1,0],
+    [0,2,2,2,3,3,3,3,2,2,2,0],
+    [0,2,2,2,2,2,2,2,2,2,2,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0]
+   ],
+   start:{x:1,y:3},measureAt:{x:3,y:3},
+   math:{ans:30,tol:0.5,formula:'h = d_รวม × tan θ',
+     given:'ระยะรวม=15+15=30ม., มุมเงย=45°',find:'ความสูงวิหาร',
+     steps:['ระยะรวม = 30 ม.','h = 30 × tan 45°','h = 30 เมตร']},
+   measure:{type:'over_wall',angle:45,dist:30,obj:'วิหาร'},
+   hints:['ระยะรวม = 15+15 = 30 ม.','h = d × tan 45°','h = 30 × 1 = 30']
+  },
+  {id:10,name:"THE CROWN SPIRE",nameTH:"ยอดมงกุฎ",topic:"รวมมุมเงย + มุมก้ม",icon:"👑",
+   piece:"ยอดมงกุฎวิหาร",coins:400,
+   intro:"ด่านสุดท้าย! ยอดมงกุฎของวิหาร\nวัด 2 มุมจากแท่น 25 ม. แล้วคำนวณ!",
+   grid:[
+    [0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,1,1,1,1,1,1,1,1,1,1,0],
+    [0,1,3,3,3,5,3,3,3,3,1,0],
+    [0,1,1,1,1,9,1,1,1,1,10],
+    [0,1,3,3,3,3,3,3,3,3,1,0],
+    [0,1,1,1,1,1,1,1,1,1,1,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0]
+   ],
+   start:{x:1,y:5},measureAt:{x:5,y:3},
+   math:{ans:100/3,tol:0.6,formula:'หลายขั้นตอน',
+     given:'แท่น=25ม., มุมก้ม=60°, มุมเงย=30°',find:'ความสูงทั้งหมดของเสายอด',
+     steps:['d=25/tan60°=25/√3','h_บน=d×tan30°=25/3','H=25+25/3=100/3≈33.33ม.']},
+   measure:{type:'dual_angle',angleUp:30,angleDown:60,platform:25,obj:'เสายอด'},
+   hints:['d=25/tan60°=25/√3','h_บน=d×tan30°=25/3','H=25+25/3≈33.33']
+  }
+];
+
+// ===== STATE =====
+let G={
+  state:'menu',
+  levelIdx:0, level:null,
+  player:{x:0,y:0,px:0,py:0,facing:'right'},
+  goalOpen:false, solved:false,
+  hintIdx:-1,
+  coins:0, unlockedPieces:[],
+  twoPointStep:0,
+  bridgeBuilt:false,
+  moveInterval:null,
+  notebook:[]
+};
+
+// ===== CANVAS SETUP =====
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const diagCanvas = document.getElementById('diagCanvas');
+const diagCtx = diagCanvas.getContext('2d');
+const TS = 40;
+const COLS = 12, ROWS = 8;
+
+function resizeCanvas() {
+  const W = Math.min(window.innerWidth, 480);
+  canvas.width = COLS * TS;
+  canvas.height = ROWS * TS;
+  canvas.style.width = W + 'px';
+  canvas.style.height = (ROWS * TS * W / (COLS * TS)) + 'px';
+
+  const avail = window.innerHeight - 200;
+  const diagH = Math.min(avail - 160, 200);
+  diagCanvas.width = W;
+  diagCanvas.height = Math.max(diagH, 160);
+  diagCanvas.style.width = '100%';
+  diagCanvas.style.height = diagH + 'px';
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+// ===== TILE RENDER =====
+const TC = {
+  0:null, 1:'#c0ae88', 2:'#4a7a3a', 3:'#5a4a6a', 4:'#1a3a6a',
+  5:'#8a7060', 9:'#b89020', 10:'#4a3a1a', 11:'#d4a843'
+};
+
+function drawTile(c,r,t) {
+  const x=c*TS, y=r*TS;
+  const col=TC[t]; if(!col)return;
+  ctx.fillStyle=col; ctx.fillRect(x,y,TS,TS);
+  if(t===1){
+    ctx.fillStyle='rgba(0,0,0,0.12)';
+    ctx.fillRect(x,y+TS-3,TS,3); ctx.fillRect(x+TS-3,y,3,TS);
+    ctx.fillStyle='rgba(255,255,255,0.08)';
+    ctx.fillRect(x+1,y+1,TS-3,3);
+  } else if(t===2){
+    ctx.fillStyle='#3a6a2a';
+    for(let i=0;i<3;i++) ctx.fillRect(x+6+i*11,y+3,2,7);
+  } else if(t===3){
+    ctx.fillStyle='#3a3050'; ctx.fillRect(x,y,TS,5); ctx.fillRect(x,y,5,TS);
+    ctx.fillStyle='#7a6a8a'; ctx.fillRect(x+2,y+2,4,4);
+  } else if(t===4){
+    ctx.fillStyle='#2a4a7a'; ctx.fillRect(x,y,TS,TS);
+    ctx.fillStyle='rgba(100,160,220,0.4)';
+    ctx.fillRect(x+3,y+6,16,3); ctx.fillRect(x+16,y+18,16,3); ctx.fillRect(x+5,y+28,14,3);
+  } else if(t===5){
+    ctx.fillStyle='#6a5a4a';
+    ctx.beginPath(); ctx.arc(x+TS/2,y+TS/2,TS/2-4,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#9a8a7a';
+    ctx.beginPath(); ctx.arc(x+TS/2,y+TS/2,TS/4,0,Math.PI*2); ctx.fill();
+  } else if(t===9){
+    ctx.fillStyle='#6a5810'; ctx.fillRect(x,y,TS,TS);
+    const g=ctx.createRadialGradient(x+TS/2,y+TS/2,2,x+TS/2,y+TS/2,TS/2);
+    g.addColorStop(0,'rgba(212,168,67,0.4)'); g.addColorStop(1,'rgba(212,168,67,0)');
+    ctx.fillStyle=g; ctx.fillRect(x,y,TS,TS);
+    ctx.fillStyle='#d4a843'; ctx.font='bold 18px sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('⬥',x+TS/2,y+TS/2);
+  } else if(t===10||t===11){
+    ctx.fillStyle=t===10?'#2a1a08':'#4a3008'; ctx.fillRect(x,y,TS,TS);
+    ctx.strokeStyle=t===10?'#5a4a2a':'#d4a843'; ctx.lineWidth=2;
+    ctx.strokeRect(x+3,y+3,TS-6,TS-6);
+    ctx.font='17px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillStyle=t===10?'#8a6a2a':'#d4a843';
+    ctx.fillText(t===10?'🔒':'🚪',x+TS/2,y+TS/2);
+  }
+}
+
+function drawPlayer() {
+  const p=G.player;
+  const px=p.px+TS/2, py=p.py+TS/2;
+  ctx.fillStyle='rgba(0,0,0,0.25)';
+  ctx.beginPath(); ctx.ellipse(px,py+8,9,4,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#b89848';
+  ctx.beginPath(); ctx.ellipse(px,py+1,7,9,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#e8c090';
+  ctx.beginPath(); ctx.arc(px,py-9,6,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#7a5018';
+  ctx.beginPath(); ctx.ellipse(px,py-13,9,3,0,0,Math.PI*2); ctx.fill();
+  ctx.fillRect(px-5,py-18,10,7);
+  ctx.fillStyle='#b07828'; ctx.fillRect(px-4,py-18,8,2);
+}
+
+function renderGame() {
+  if(!G.level)return;
+  const lv=G.level;
+  ctx.fillStyle='#0a1208'; ctx.fillRect(0,0,canvas.width,canvas.height);
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    let t=lv.grid[r][c];
+    if(G.bridgeBuilt && t===4 && r===3) t=1;
+    if(G.goalOpen && t===10) t=11;
+    drawTile(c,r,t);
+  }
+  // Smooth move
+  G.player.px+=(G.player.x*TS-G.player.px)*0.2;
+  G.player.py+=(G.player.y*TS-G.player.py)*0.2;
+  drawPlayer();
+  // Pulse ring on measure point
+  if(isAtMeasure()){
+    const mp=getMeasurePos();
+    ctx.strokeStyle='rgba(212,168,67,'+( 0.4+0.3*Math.sin(Date.now()/300))+')';
+    ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(mp.x*TS+TS/2,mp.y*TS+TS/2,TS/2+6,0,Math.PI*2); ctx.stroke();
+    document.getElementById('measureBtn').classList.remove('disabled');
+  } else {
+    document.getElementById('measureBtn').classList.add('disabled');
+  }
+}
+
+// ===== GAME LOGIC =====
+function getMeasurePos(){
+  const lv=G.level;
+  if(lv.twoPoint && G.twoPointStep===1 && lv.measureAt2) return lv.measureAt2;
+  return lv.measureAt;
+}
+function isAtMeasure(){
+  if(!G.level)return false;
+  const p=G.player, mp=getMeasurePos();
+  return p.x===mp.x && p.y===mp.y;
+}
+function canMove(nx,ny){
+  if(nx<0||ny<0||nx>=COLS||ny>=ROWS)return false;
+  const lv=G.level; let t=lv.grid[ny][nx];
+  if(G.bridgeBuilt && t===4 && ny===3)return true;
+  if(G.goalOpen && t===10)return true;
+  return [1,2,9,11].includes(t);
+}
+function movePlayer(dx,dy){
+  if(G.state!=='playing')return;
+  const nx=G.player.x+dx, ny=G.player.y+dy;
+  if(canMove(nx,ny)){
+    G.player.x=nx; G.player.y=ny;
+    if(dx>0)G.player.facing='right'; if(dx<0)G.player.facing='left';
+    if(dy>0)G.player.facing='down'; if(dy<0)G.player.facing='up';
+    const t=G.level.grid[ny][nx];
+    if((t===10&&G.goalOpen)||t===11) setTimeout(onLevelDone,350);
+  }
+}
+
+function onLevelDone(){
+  G.coins += G.level.coins;
+  G.unlockedPieces.push(G.levelIdx);
+  document.getElementById('slot'+G.levelIdx).classList.add('unlocked');
+  document.getElementById('coinCount').textContent=G.coins;
+  updateProgress();
+  localStorage.setItem('rr_progress', JSON.stringify({coins:G.coins,unlocked:[...G.unlockedPieces]}));
+
+  G.state='unlock';
+  document.getElementById('unlockIcon').textContent=G.level.icon;
+  document.getElementById('unlockPiece').textContent='🔓 '+G.level.piece;
+  document.getElementById('unlockCoins').textContent='+'+G.level.coins+' 🪙';
+  document.getElementById('unlockNextBtn').textContent = G.levelIdx>=9 ? '🏆 ดูผลสำเร็จ!' : 'ด่านต่อไป →';
+  show('unlockPop');
+}
+
+function afterUnlock(){
+  hide('unlockPop');
+  if(G.levelIdx>=LEVELS.length-1){
+    document.getElementById('finalCoins').textContent=G.coins;
+    updateMenuTemple();
+    show('finalPop');
+  } else {
+    loadLevel(G.levelIdx+1);
+  }
+}
+
+function updateProgress(){
+  const pct=(G.unlockedPieces.length/10)*100;
+  document.getElementById('progressFill').style.width=pct+'%';
+}
+
+// ===== MEASURE =====
+function tryMeasure(){
+  if(G.state!=='playing')return;
+  if(!isAtMeasure())return;
+  G.state='measuring'; G.hintIdx=-1;
+  const lv=G.level, m=lv.measure;
+  document.getElementById('mTitle').textContent='📐 '+lv.nameTH;
+  document.getElementById('mGiven').textContent='หา: '+lv.math.find;
+  document.getElementById('mFormula').textContent='สูตร: '+lv.math.formula;
+  document.getElementById('answerInput').value='';
+  document.getElementById('answerFeedback').textContent='';
+  document.getElementById('answerFeedback').className='';
+  document.getElementById('hintText').textContent='';
+  show('measureOverlay');
+  drawDiagram();
+  setTimeout(()=>document.getElementById('answerInput').focus(),300);
+}
+
+function closeMeasure(){ G.state='playing'; hide('measureOverlay'); }
+function showHint(){
+  const h=G.level.hints;
+  G.hintIdx=Math.min(G.hintIdx+1,h.length-1);
+  document.getElementById('hintText').textContent=h[G.hintIdx];
+}
+
+function checkAnswer(){
+  const v=parseFloat(document.getElementById('answerInput').value);
+  if(isNaN(v)){document.getElementById('answerFeedback').textContent='กรุณากรอกตัวเลข';document.getElementById('answerFeedback').className='wrong';return;}
+  const math=G.level.math, diff=Math.abs(v-math.ans);
+  if(diff<=math.tol){
+    document.getElementById('answerFeedback').textContent='✓ ถูกต้อง! ≈ '+math.ans.toFixed(2)+' เมตร';
+    document.getElementById('answerFeedback').className='correct';
+    G.notebook.push({lvl:G.levelIdx+1,name:G.level.nameTH,given:math.given,ans:v.toFixed(2)});
+    setTimeout(()=>{
+      hide('measureOverlay');
+      if(G.level.twoPoint && G.twoPointStep===0){
+        G.twoPointStep=1; G.state='playing';
+        document.getElementById('hudObj').textContent='ยอดเยี่ยม! เดินไปวัดจากจุดที่ 2 (⬥)';
+        return;
+      }
+      G.goalOpen=true; G.solved=true; G.state='playing';
+      if(G.level.hasBridge) G.bridgeBuilt=true;
+      document.getElementById('hudObj').textContent='ถูกต้อง! เดินไปยังประตู 🚪';
+    },700);
+  } else {
+    document.getElementById('answerFeedback').textContent='✗ ยังไม่ถูก... เฉลย: '+G.level.math.steps[G.level.math.steps.length-1];
+    document.getElementById('answerFeedback').className='wrong';
+  }
+}
+
+// ===== DIAGRAM =====
+function drawDiagram(){
+  const lv=G.level, m=lv.measure;
+  const W=diagCanvas.width, H=diagCanvas.height;
+  const dc=diagCtx;
+  dc.clearRect(0,0,W,H);
+  dc.fillStyle='#040c04'; dc.fillRect(0,0,W,H);
+  const t=m.type;
+  if(t==='elevation'||t==='elevation_eye'||t==='over_wall') drawElevDiag(dc,m,lv,W,H);
+  else if(t==='depression'||t==='tower_depression') drawDepDiag(dc,m,lv,W,H);
+  else if(t==='two_point') drawTwoDiag(dc,m,lv,W,H);
+  else if(t==='dual_angle') drawDualDiag(dc,m,lv,W,H);
+}
+
+function drawElevDiag(dc,m,lv,W,H){
+  const gY=H-50, bX=70, angleDeg=m.angle, dist=m.dist||20;
+  const h=dist*Math.tan(angleDeg*Math.PI/180);
+  const sc=Math.min((H-80)/h,(W-180)/dist)*0.75;
+  const dPx=dist*sc, hPx=h*sc, oX=bX+dPx;
+  // Ground
+  dc.strokeStyle='#4a7a3a'; dc.lineWidth=2;
+  dc.beginPath(); dc.moveTo(30,gY); dc.lineTo(W-20,gY); dc.stroke();
+  // Object
+  dc.strokeStyle='#9a8060'; dc.lineWidth=3;
+  dc.beginPath(); dc.moveTo(oX,gY); dc.lineTo(oX,gY-hPx); dc.stroke();
+  dc.fillStyle='#c0a070'; dc.fillRect(oX-7,gY-hPx-7,14,14);
+  // Eye level
+  let eY=gY;
+  if(m.eyeH){const eyePx=m.eyeH*sc; eY=gY-eyePx;
+    dc.strokeStyle='#3a5a8a'; dc.lineWidth=1; dc.setLineDash([4,4]);
+    dc.beginPath(); dc.moveTo(bX-18,eY); dc.lineTo(bX+18,eY); dc.stroke();
+    dc.setLineDash([]); dc.fillStyle='#5a8aaa'; dc.font='10px Georgia';
+    dc.textAlign='right'; dc.fillText(m.eyeH+'ม.',bX-20,eY+4);}
+  // Sight line
+  dc.strokeStyle='#d4a843'; dc.lineWidth=2;
+  dc.beginPath(); dc.moveTo(bX,eY); dc.lineTo(oX,gY-hPx); dc.stroke();
+  // Dashed triangle
+  dc.strokeStyle='#5a9c3a'; dc.lineWidth=1; dc.setLineDash([5,4]);
+  dc.beginPath(); dc.moveTo(bX,eY); dc.lineTo(oX,eY); dc.stroke();
+  dc.strokeStyle='#5a7aaa';
+  dc.beginPath(); dc.moveTo(oX,eY); dc.lineTo(oX,gY-hPx); dc.stroke();
+  dc.setLineDash([]);
+  // Angle arc
+  dc.strokeStyle='#d4a843'; dc.lineWidth=2;
+  dc.beginPath(); dc.arc(bX,eY,24,-angleDeg*Math.PI/180,0); dc.stroke();
+  dc.fillStyle='#d4a843'; dc.font='bold 13px Georgia'; dc.textAlign='left';
+  dc.fillText(angleDeg+'°',bX+28,eY-8);
+  // Labels
+  dc.fillStyle='#90cc60'; dc.font='12px Georgia'; dc.textAlign='center';
+  dc.fillText('d = '+dist+' ม.',bX+dPx/2,gY+18);
+  dc.fillStyle='#5a9aff'; dc.font='bold 12px Georgia'; dc.textAlign='left';
+  dc.fillText('h = ?',oX+8,gY-hPx/2);
+  // Person
+  pFig(dc,bX,gY-2);
+  // Steps
+  drawSteps(dc,lv,W,H);
+}
+
+function drawDepDiag(dc,m,lv,W,H){
+  const angleDeg=m.angle, ht=m.height||40;
+  const dist=ht/Math.tan(angleDeg*Math.PI/180);
+  const sc=Math.min((H-120)/ht,(W-160)/dist)*0.7;
+  const hPx=ht*sc, dPx=dist*sc;
+  const tX=70, tY=40, bY=tY+hPx;
+  // Tower
+  dc.fillStyle='#5a4a3a'; dc.fillRect(tX-12,tY,24,hPx);
+  dc.fillStyle='#7a6a5a'; dc.fillRect(tX-16,tY-8,32,10);
+  // Ground
+  dc.strokeStyle='#4a7a3a'; dc.lineWidth=2;
+  dc.beginPath(); dc.moveTo(20,bY); dc.lineTo(W-20,bY); dc.stroke();
+  // Object at base
+  dc.fillStyle='#8a7060'; dc.fillRect(tX+dPx-9,bY-20,18,20);
+  // Sight
+  dc.strokeStyle='#d4a843'; dc.lineWidth=2;
+  dc.beginPath(); dc.moveTo(tX,tY+10); dc.lineTo(tX+dPx,bY); dc.stroke();
+  // Horiz dashed
+  dc.strokeStyle='#5a9c3a'; dc.lineWidth=1; dc.setLineDash([5,4]);
+  dc.beginPath(); dc.moveTo(tX,tY+10); dc.lineTo(tX+dPx,tY+10); dc.stroke();
+  dc.setLineDash([]);
+  // Angle
+  dc.strokeStyle='#d4a843'; dc.lineWidth=2;
+  dc.beginPath(); dc.arc(tX,tY+10,22,0,angleDeg*Math.PI/180); dc.stroke();
+  dc.fillStyle='#d4a843'; dc.font='bold 13px Georgia'; dc.textAlign='left';
+  dc.fillText(angleDeg+'°',tX+26,tY+26);
+  // Labels
+  dc.fillStyle='#90cc60'; dc.font='12px Georgia'; dc.textAlign='right';
+  dc.fillText('h='+ht+'ม.',tX-18,tY+hPx/2);
+  dc.fillStyle='#5a9aff'; dc.textAlign='center';
+  dc.fillText('d = ?',tX+dPx/2,bY+16);
+  pFig(dc,tX,tY);
+  drawSteps(dc,lv,W,H);
+}
+
+function drawTwoDiag(dc,m,lv,W,H){
+  const a1=m.angle1,a2=m.angle2,delta=m.delta;
+  const x=delta/(Math.tan(a2*Math.PI/180)/Math.tan(a1*Math.PI/180)-1);
+  const h=x*Math.tan(a2*Math.PI/180);
+  const sc=Math.min((H-100)/h,(W-180)/(x+delta))*0.7;
+  const gY=H-50, tX=80+x*sc, hPx=h*sc;
+  const p2X=tX+x*sc, p1X=p2X+delta*sc; // wait, let me redo
+  // Actually: tower at left, pt2 at x from tower, pt1 at x+delta from tower
+  const twX=60, p2X2=twX+x*sc, p1X2=p2X2+delta*sc;
+  dc.strokeStyle='#4a7a3a'; dc.lineWidth=2;
+  dc.beginPath(); dc.moveTo(20,gY); dc.lineTo(W-20,gY); dc.stroke();
+  dc.strokeStyle='#9a8060'; dc.lineWidth=3;
+  dc.beginPath(); dc.moveTo(twX,gY); dc.lineTo(twX,gY-hPx); dc.stroke();
+  dc.fillStyle='#c0a070'; dc.fillRect(twX-8,gY-hPx-8,16,8);
+  // Sight lines
+  dc.strokeStyle='#d4a843'; dc.lineWidth=2;
+  dc.beginPath(); dc.moveTo(p1X2,gY); dc.lineTo(twX,gY-hPx); dc.stroke();
+  dc.strokeStyle='#5ad4c0'; dc.lineWidth=2;
+  dc.beginPath(); dc.moveTo(p2X2,gY); dc.lineTo(twX,gY-hPx); dc.stroke();
+  // Horiz
+  dc.strokeStyle='#5a9c3a'; dc.lineWidth=1; dc.setLineDash([5,4]);
+  dc.beginPath(); dc.moveTo(p1X2,gY); dc.lineTo(twX,gY); dc.stroke();
+  dc.setLineDash([]);
+  // Angles
+  dc.strokeStyle='#d4a843'; dc.lineWidth=1.5;
+  dc.beginPath(); dc.arc(p1X2,gY,22,-a1*Math.PI/180,0); dc.stroke();
+  dc.fillStyle='#d4a843'; dc.font='13px Georgia'; dc.textAlign='center';
+  dc.fillText(a1+'°',p1X2+30,gY-8);
+  dc.strokeStyle='#5ad4c0'; dc.lineWidth=1.5;
+  dc.beginPath(); dc.arc(p2X2,gY,22,-a2*Math.PI/180,0); dc.stroke();
+  dc.fillStyle='#5ad4c0'; dc.fillText(a2+'°',p2X2+30,gY-16);
+  // Delta label
+  dc.fillStyle='#90cc60'; dc.font='11px Georgia'; dc.textAlign='center';
+  dc.fillText(delta+'ม.',p2X2+delta*sc/2,gY+16);
+  dc.fillStyle='#5a9aff'; dc.font='bold 12px Georgia';
+  dc.fillText('h=?',twX-22,gY-hPx/2);
+  pFig(dc,p1X2,gY-2); pFig(dc,p2X2,gY-2);
+  dc.fillStyle='#d4a843'; dc.font='10px sans-serif';
+  dc.fillText('จุด1',p1X2,gY+28); dc.fillStyle='#5ad4c0';
+  dc.fillText('จุด2',p2X2,gY+28);
+  drawSteps(dc,lv,W,H);
+}
+
+function drawDualDiag(dc,m,lv,W,H){
+  const plat=m.platform,aUp=m.angleUp,aDown=m.angleDown;
+  const dist=plat/Math.tan(aDown*Math.PI/180);
+  const hUp=dist*Math.tan(aUp*Math.PI/180);
+  const sc=Math.min((H-100)/(plat+hUp),(W-160)/(dist+50))*0.7;
+  const pX=60, gY=H-50, platY=gY-plat*sc;
+  const pilX=pX+dist*sc, pilBaseY=gY, pilTopY=gY-(plat+hUp)*sc;
+  // Pillar
+  dc.fillStyle='#5a4a3a'; dc.fillRect(pilX-7,pilTopY,14,(plat+hUp)*sc);
+  dc.fillStyle='#9a8060'; dc.fillRect(pilX-10,pilTopY-8,20,10);
+  // Platform
+  dc.fillStyle='#4a4060'; dc.fillRect(pX-18,platY,36,plat*sc);
+  dc.fillStyle='#6a6080'; dc.fillRect(pX-20,platY-7,40,8);
+  // Ground
+  dc.strokeStyle='#4a7a3a'; dc.lineWidth=2;
+  dc.beginPath(); dc.moveTo(20,gY); dc.lineTo(W-20,gY); dc.stroke();
+  // Horiz
+  dc.strokeStyle='#5a9c3a'; dc.lineWidth=1; dc.setLineDash([5,4]);
+  dc.beginPath(); dc.moveTo(pX,platY); dc.lineTo(pilX,platY); dc.stroke();
+  dc.setLineDash([]);
+  // Sight lines
+  dc.strokeStyle='#d4a843'; dc.lineWidth=2;
+  dc.beginPath(); dc.moveTo(pX,platY); dc.lineTo(pilX,pilTopY); dc.stroke();
+  dc.strokeStyle='#5ad4aa'; dc.lineWidth=2;
+  dc.beginPath(); dc.moveTo(pX,platY); dc.lineTo(pilX,pilBaseY); dc.stroke();
+  // Angles
+  dc.strokeStyle='#d4a843'; dc.lineWidth=1.5;
+  dc.beginPath(); dc.arc(pX,platY,20,-aUp*Math.PI/180,0); dc.stroke();
+  dc.fillStyle='#d4a843'; dc.font='11px Georgia'; dc.textAlign='left';
+  dc.fillText(aUp+'°↑',pX+24,platY-6);
+  dc.strokeStyle='#5ad4aa'; dc.lineWidth=1.5;
+  dc.beginPath(); dc.arc(pX,platY,20,0,aDown*Math.PI/180); dc.stroke();
+  dc.fillStyle='#5ad4aa'; dc.fillText(aDown+'°↓',pX+24,platY+16);
+  // Labels
+  dc.fillStyle='#90cc60'; dc.font='11px Georgia'; dc.textAlign='right';
+  dc.fillText(plat+'ม.',pX-22,platY+plat*sc/2);
+  dc.fillStyle='#5a9aff'; dc.textAlign='left';
+  dc.fillText('H=?',pilX+10,gY-(plat+hUp)*sc/2);
+  pFig(dc,pX,platY-2);
+  drawSteps(dc,lv,W,H);
+}
+
+function drawSteps(dc,lv,W,H){
+  const s=lv.math.steps;
+  const sH=s.length*16+12, sY=H-sH;
+  dc.fillStyle='rgba(0,8,0,0.8)'; dc.fillRect(0,sY-4,W,sH+4);
+  dc.fillStyle='#80c060'; dc.font='11px monospace'; dc.textAlign='left';
+  s.forEach((txt,i)=>dc.fillText(txt,8,sY+i*16+2));
+}
+
+function pFig(dc,x,y){
+  dc.fillStyle='#c8a060'; dc.beginPath(); dc.arc(x,y-10,5,0,Math.PI*2); dc.fill();
+  dc.fillStyle='#a08040'; dc.fillRect(x-4,y-5,8,9);
+  dc.fillStyle='#7a5018'; dc.beginPath(); dc.ellipse(x,y-13,7,2.5,0,0,Math.PI*2); dc.fill();
+  dc.fillRect(x-4,y-17,8,6);
+}
+
+// ===== CONTROLS =====
+let moveDir={dx:0,dy:0}, moveTimer=null;
+function padStart(dx,dy,btn){
+  btn.classList.add('pressed');
+  movePlayer(dx,dy);
+  clearInterval(moveTimer);
+  moveTimer=setInterval(()=>movePlayer(dx,dy),200);
+}
+function padEnd(btn){
+  btn.classList.remove('pressed');
+  clearInterval(moveTimer);
+}
+// Keyboard
+const keys={};
+document.addEventListener('keydown',e=>{
+  if(G.state==='measuring'){
+    if(e.key==='Enter')checkAnswer();
+    if(e.key==='Escape')closeMeasure();
+    return;
+  }
+  if(G.state!=='playing')return;
+  const mv={'ArrowUp':[0,-1],'ArrowDown':[0,1],'ArrowLeft':[-1,0],'ArrowRight':[1,0],
+             'w':[0,-1],'s':[0,1],'a':[-1,0],'d':[1,0],'W':[0,-1],'S':[0,1],'A':[-1,0],'D':[1,0]};
+  if(mv[e.key]){e.preventDefault();if(!keys[e.key]){keys[e.key]=true;movePlayer(...mv[e.key]);}}
+  if(e.key===' '){e.preventDefault();tryMeasure();}
+});
+document.addEventListener('keyup',e=>{delete keys[e.key];});
+document.getElementById('answerInput').addEventListener('keydown',e=>{if(e.key==='Enter')checkAnswer();});
+
+// ===== UI HELPERS =====
+function show(id){document.getElementById(id).classList.add('show');}
+function hide(id){document.getElementById(id).classList.remove('show');}
+function hideScreen(id){document.getElementById(id).classList.remove('show');}
+
+function showMenu(){
+  G.state='menu';
+  ['topHud','unlockStrip','controls','measureOverlay','unlockPop','finalPop','introPop'].forEach(hide);
+  show('menuScreen');
+  updateMenuTemple();
+}
+
+function updateMenuTemple(){
+  const n=G.unlockedPieces.length;
+  const icons=['🏚️','🏚️','🏗️','🏗️','🏛️','🏛️','🏛️','⛩️','⛩️','🛕','👑'];
+  document.getElementById('menuTemple').textContent=icons[Math.min(n,10)];
+  const texts=['วิหารในสภาพพังทลาย','เริ่มบูรณะแล้ว!','กำลังก่อสร้าง...','คืบหน้าดี!',
+    'วิหารรูปร่างขึ้นมาแล้ว','ครึ่งทางแล้ว!','เกือบเสร็จแล้ว!','สวยงามมาก!',
+    'ใกล้สมบูรณ์แล้ว!','เกือบจบแล้ว!','วิหารคืนชีพสมบูรณ์! 🎉'];
+  document.getElementById('menuRuinText').textContent=texts[n];
+}
+
+function startGame(){
+  hide('menuScreen');
+  const next=G.unlockedPieces.length<LEVELS.length ? G.unlockedPieces.length : 0;
+  loadLevel(next);
+}
+
+function goLevelSelect(){
+  hide('menuScreen');
+  const grid=document.getElementById('levelGrid');
+  grid.innerHTML='';
+  LEVELS.forEach((lv,i)=>{
+    const done=G.unlockedPieces.includes(i);
+    const btn=document.createElement('button');
+    btn.className='menu-btn';
+    btn.style.cssText='padding:10px 8px;font-size:12px;text-align:left';
+    btn.innerHTML=`${lv.icon} <strong>${lv.id}.</strong> ${lv.nameTH}${done?' ✓':''}`;
+    btn.onclick=()=>{hide('levelScreen');loadLevel(i);};
+    grid.appendChild(btn);
+  });
+  show('levelScreen');
+}
+
+function loadLevel(idx){
+  G.levelIdx=idx; G.level=LEVELS[idx];
+  G.goalOpen=false; G.solved=false; G.hintIdx=-1;
+  G.twoPointStep=0; G.bridgeBuilt=false;
+  const s=G.level.start;
+  G.player={x:s.x,y:s.y,px:s.x*TS,py:s.y*TS,facing:'right'};
+  document.getElementById('hudLvl').textContent=`งาน ${idx+1}/10`;
+  document.getElementById('hudName').textContent=G.level.name;
+  document.getElementById('hudObj').textContent='เดินไปยัง ⬥ แล้วกดปุ่ม 📐';
+  document.getElementById('coinCount').textContent=G.coins;
+  updateProgress();
+  ['menuScreen','levelScreen','successPop','measureOverlay','finalPop'].forEach(hide);
+  show('topHud'); show('unlockStrip'); show('controls');
+  show('introPop');
+  document.getElementById('introIcon').textContent=G.level.icon;
+  document.getElementById('introLvlNum').textContent=`งานที่ ${idx+1} / 10`;
+  document.getElementById('introName').textContent=G.level.name;
+  document.getElementById('introTopic').textContent='📚 '+G.level.topic;
+  document.getElementById('introTxt').textContent=G.level.intro;
+  G.state='intro';
+}
+
+function startPlay(){ hide('introPop'); G.state='playing'; }
+
+function showNotebook(){
+  if(G.notebook.length===0){alert('ยังไม่มีข้อมูล เมื่อแก้โจทย์ได้จะบันทึกที่นี่');}
+  else{alert('📒 สมุดบันทึก:\n\n'+G.notebook.map(e=>`ด่าน${e.lvl} ${e.name}\nโจทย์: ${e.given}\nคำตอบ: ${e.ans} ม.`).join('\n\n'));}
+}
+
+function howToPlay(){
+  alert('วิธีเล่น Ruins Restorer Sim\n\n1. กด ▲▼◄► เพื่อเดิน\n2. เดินไปจุด ⬥ สีทอง\n3. กด 📐 เพื่อวัดมุม\n4. อ่านแผนภาพ แล้วคำนวณ\n5. พิมพ์คำตอบเป็นตัวเลข\n6. ถ้าถูก ประตูเปิด เดินออก\n7. ปลดล็อกชิ้นส่วนวิหาร!\n\nวัดถึง 10 งาน = วิหารคืนชีพ! 🏛️');
+}
+
+function restartGame(){
+  G={state:'menu',levelIdx:0,level:null,player:{x:0,y:0,px:0,py:0,facing:'right'},
+    goalOpen:false,solved:false,hintIdx:-1,coins:0,unlockedPieces:[],
+    twoPointStep:0,bridgeBuilt:false,moveInterval:null,notebook:[]};
+  document.querySelectorAll('.piece-slot').forEach(s=>s.classList.remove('unlocked'));
+  localStorage.removeItem('rr_progress');
+  hide('finalPop'); showMenu();
+}
+
+// ===== LOAD SAVE =====
+function loadSave(){
+  try{
+    const s=JSON.parse(localStorage.getItem('rr_progress')||'{}');
+    if(s.coins){G.coins=s.coins;}
+    if(s.unlocked){
+      G.unlockedPieces=s.unlocked;
+      s.unlocked.forEach(i=>document.getElementById('slot'+i).classList.add('unlocked'));
+    }
+    updateProgress();
+    updateMenuTemple();
+  }catch(e){}
+}
+loadSave();
+
+// ===== GAME LOOP =====
+function loop(){
+  if(G.state==='playing') renderGame();
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
