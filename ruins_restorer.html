@@ -46,7 +46,7 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:flex-
 .secondary-btn:active{background:linear-gradient(135deg,#1a3010,#2a5010)}
 
 /* ── SCREENS ── */
-.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:50;padding:16px;max-width:480px;margin:0 auto;left:50%;transform:translateX(-50%)}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:50;padding:16px;max-width:480px;margin:0 auto;left:0;right:0}
 .screen.show{display:flex}
 
 #menuScreen{background:linear-gradient(180deg,#060f04,#0d1a08,#120d1a)}
@@ -59,12 +59,12 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:flex-
 .ruin-preview{font-size:14px;color:#3a5a2a;margin-bottom:6px;text-align:center}
 
 /* Measure overlay */
-#measureOverlay{position:fixed;inset:0;background:#000c;display:none;z-index:40;flex-direction:column;max-width:480px;margin:0 auto;left:50%;transform:translateX(-50%)}
+#measureOverlay{position:fixed;inset:0;background:#000c;display:none;z-index:40;flex-direction:column;max-width:480px;margin:0 auto;left:0;right:0}
 #measureOverlay.show{display:flex}
 .meas-top{background:#0d1a08;border-bottom:2px solid #2a5010;padding:10px 14px}
 .meas-title{color:#d4a843;font-size:15px;font-weight:bold}
 .meas-given{font-size:12px;color:#70aa50;margin-top:4px}
-#diagCanvas{display:block;background:#050d04;flex:1}
+#diagCanvas{display:block;background:#050d04;flex:1;min-height:0;width:100%}
 .meas-bottom{background:#0a1408;border-top:2px solid #1a4010;padding:10px 14px}
 .meas-formula{font-size:12px;color:#70a850;font-style:italic;margin-bottom:8px}
 .answer-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
@@ -81,7 +81,7 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:flex-
 #hintText{font-size:11px;color:#5a7a40;margin-top:4px;min-height:14px}
 
 /* Unlock popup */
-#unlockPop{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:60;max-width:480px;margin:0 auto;left:50%;transform:translateX(-50%)}
+#unlockPop{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:60;max-width:480px;margin:0 auto;left:0;right:0}
 #unlockPop.show{display:flex}
 .unlock-box{background:linear-gradient(135deg,#0d2008,#1a1a08);border:3px solid #d4a843;border-radius:14px;padding:28px 24px;text-align:center;width:280px}
 .unlock-icon{font-size:52px;margin-bottom:8px;animation:bounce 0.6s ease}
@@ -93,7 +93,7 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:flex-
 .unlock-next:active{background:linear-gradient(135deg,#3a7020,#5a9030)}
 
 /* Final unlock popup */
-#finalPop{position:fixed;inset:0;background:#000e;display:none;align-items:center;justify-content:center;z-index:70;max-width:480px;margin:0 auto;left:50%;transform:translateX(-50%)}
+#finalPop{position:fixed;inset:0;background:#000e;display:none;align-items:center;justify-content:center;z-index:70;max-width:480px;margin:0 auto;left:0;right:0}
 #finalPop.show{display:flex}
 .final-box{background:linear-gradient(135deg,#0a1a08,#1a0d2a);border:3px solid #d4a843;border-radius:16px;padding:32px 24px;text-align:center;width:300px}
 .final-icon{font-size:60px;margin-bottom:12px}
@@ -103,7 +103,7 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:flex-
 .final-menu{background:linear-gradient(135deg,#2a1a40,#4a2a60);border:2px solid #d4a843;color:#d4f0a0;padding:11px;font-size:14px;border-radius:8px;cursor:pointer;font-family:Georgia,serif;width:100%;margin-top:6px}
 
 /* Intro popup */
-#introPop{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:55;max-width:480px;margin:0 auto;left:50%;transform:translateX(-50%)}
+#introPop{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:55;max-width:480px;margin:0 auto;left:0;right:0}
 #introPop.show{display:flex}
 .intro-box{background:linear-gradient(135deg,#0d1a08,#121208);border:2px solid #3a7020;border-radius:12px;padding:22px;text-align:center;width:280px}
 .intro-icon{font-size:38px;margin-bottom:8px}
@@ -151,17 +151,17 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:flex-
 <div id="controls">
   <div class="dpad">
     <div></div>
-    <button class="dpad-btn" id="btnUp" ontouchstart="padStart(0,-1,this)" ontouchend="padEnd(this)" onmousedown="padStart(0,-1,this)" onmouseup="padEnd(this)">▲</button>
+    <button class="dpad-btn" data-dx="0" data-dy="-1">▲</button>
     <div></div>
-    <button class="dpad-btn" id="btnLeft" ontouchstart="padStart(-1,0,this)" ontouchend="padEnd(this)" onmousedown="padStart(-1,0,this)" onmouseup="padEnd(this)">◄</button>
+    <button class="dpad-btn" data-dx="-1" data-dy="0">◄</button>
     <div class="dpad-center"></div>
-    <button class="dpad-btn" id="btnRight" ontouchstart="padStart(1,0,this)" ontouchend="padEnd(this)" onmousedown="padStart(1,0,this)" onmouseup="padEnd(this)">►</button>
+    <button class="dpad-btn" data-dx="1" data-dy="0">►</button>
     <div></div>
-    <button class="dpad-btn" id="btnDown" ontouchstart="padStart(0,1,this)" ontouchend="padEnd(this)" onmousedown="padStart(0,1,this)" onmouseup="padEnd(this)">▼</button>
+    <button class="dpad-btn" data-dx="0" data-dy="1">▼</button>
     <div></div>
   </div>
   <div class="action-col">
-    <button class="action-btn disabled" id="measureBtn" ontouchstart="tryMeasure()" onmousedown="tryMeasure()">📐</button>
+    <button class="action-btn disabled" id="measureBtn" onclick="tryMeasure()">📐</button>
     <button class="secondary-btn" onclick="showNotebook()">📒</button>
     <button class="secondary-btn" onclick="showMenu()">☰</button>
   </div>
@@ -240,7 +240,7 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:flex-
   <div class="final-box">
     <div class="final-icon">👑</div>
     <div class="final-title">วิหารคืนชีพ!</div>
-    <div class="final-text">คุณฟื้นฟูวิหารโบราณสำเร็จแล้ว!\nทักษะตรีโกณมิติของคุณยอดเยี่ยมมาก</div>
+    <div class="final-text">คุณฟื้นฟูวิหารโบราณสำเร็จแล้ว!<br>ทักษะตรีโกณมิติของคุณยอดเยี่ยมมาก</div>
     <div class="final-score">🪙 <span id="finalCoins">0</span> คะแนน</div>
     <button class="final-menu" onclick="showMenu()">🏠 กลับหน้าหลัก</button>
     <button class="final-menu" style="margin-top:6px" onclick="restartGame()">🔄 เล่นใหม่</button>
@@ -257,8 +257,8 @@ const LEVELS = [
     [0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,3,3,3,3,3,3,3,0,0],
     [0,0,0,3,0,0,0,0,0,3,0,0],
-    [0,1,1,1,1,9,1,1,5,10,1,0],
-    [0,0,0,3,0,0,0,0,0,3,0,0],
+    [0,1,1,1,1,9,1,1,1,10,1,0],
+    [0,0,0,3,0,0,0,0,5,3,0,0],
     [0,0,0,3,3,3,3,3,3,3,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0]
@@ -297,7 +297,7 @@ const LEVELS = [
     [0,0,0,0,0,0,0,0,0,0,0,0],
     [0,2,2,2,2,0,0,0,0,0,0,0],
     [0,2,2,2,2,0,1,1,5,1,0,0],
-    [0,1,1,9,2,0,1,10,1,1,0,0],
+    [0,1,1,9,2,1,1,10,1,1,0,0],
     [0,2,2,2,2,0,1,1,1,1,0,0],
     [0,2,2,2,2,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0],
@@ -317,7 +317,7 @@ const LEVELS = [
     [0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,3,3,3,3,3,3,0,0],
-    [0,1,1,1,9,3,0,0,10,3,0,0],
+    [0,1,1,1,9,1,1,1,10,3,0,0],
     [0,0,0,0,3,3,3,3,3,3,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0],
@@ -356,9 +356,9 @@ const LEVELS = [
    grid:[
     [0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,2,2,2,2,0,0,0,2,2,2,0],
-    [0,1,1,9,2,0,4,4,2,10,1,0],
-    [0,2,2,2,2,0,4,4,2,2,2,0],
+    [0,2,2,2,2,4,4,4,2,2,2,0],
+    [0,1,1,9,2,4,4,4,2,10,1,0],
+    [0,2,2,2,2,4,4,4,2,2,2,0],
     [0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0]
@@ -384,7 +384,7 @@ const LEVELS = [
     [0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0]
    ],
-   start:{x:1,y:3},measureAt:{x:0,y:3},measureAt2:{x:5,y:3},
+   start:{x:2,y:3},measureAt:{x:1,y:3},measureAt2:{x:5,y:3},
    math:{ans:10*Math.sqrt(3),tol:0.5,formula:'ระบบสมการ 2 จุด',
      given:'จุด1: มุม30°, จุด2: มุม60°, ห่างกัน 20 ม.',find:'ความสูงเจดีย์',
      steps:['จากจุด2: h = x√3','จากจุด1: h = (x+20)/√3','x=10, h=10√3≈17.32 ม.']},
@@ -439,7 +439,7 @@ const LEVELS = [
     [0,0,0,0,0,0,0,0,0,0,0,0],
     [0,1,1,1,1,1,1,1,1,1,1,0],
     [0,1,3,3,3,5,3,3,3,3,1,0],
-    [0,1,1,1,1,9,1,1,1,1,10],
+    [0,1,1,1,1,9,1,1,1,1,10,0],
     [0,1,3,3,3,3,3,3,3,3,1,0],
     [0,1,1,1,1,1,1,1,1,1,1,0],
     [0,0,0,0,0,0,0,0,0,0,0,0],
@@ -482,13 +482,6 @@ function resizeCanvas() {
   canvas.height = ROWS * TS;
   canvas.style.width = W + 'px';
   canvas.style.height = (ROWS * TS * W / (COLS * TS)) + 'px';
-
-  const avail = window.innerHeight - 200;
-  const diagH = Math.min(avail - 160, 200);
-  diagCanvas.width = W;
-  diagCanvas.height = Math.max(diagH, 160);
-  diagCanvas.style.width = '100%';
-  diagCanvas.style.height = diagH + 'px';
 }
 resizeCanvas();
 window.addEventListener('resize', resizeCanvas);
@@ -613,8 +606,11 @@ function movePlayer(dx,dy){
 }
 
 function onLevelDone(){
-  G.coins += G.level.coins;
-  G.unlockedPieces.push(G.levelIdx);
+  if(G.state!=='playing')return;
+  const firstTime=!G.unlockedPieces.includes(G.levelIdx);
+  const earned=firstTime?G.level.coins:Math.round(G.level.coins/10);
+  G.coins += earned;
+  if(firstTime) G.unlockedPieces.push(G.levelIdx);
   document.getElementById('slot'+G.levelIdx).classList.add('unlocked');
   document.getElementById('coinCount').textContent=G.coins;
   updateProgress();
@@ -623,14 +619,15 @@ function onLevelDone(){
   G.state='unlock';
   document.getElementById('unlockIcon').textContent=G.level.icon;
   document.getElementById('unlockPiece').textContent='🔓 '+G.level.piece;
-  document.getElementById('unlockCoins').textContent='+'+G.level.coins+' 🪙';
-  document.getElementById('unlockNextBtn').textContent = G.levelIdx>=9 ? '🏆 ดูผลสำเร็จ!' : 'ด่านต่อไป →';
+  document.getElementById('unlockCoins').textContent='+'+earned+' 🪙'+(firstTime?'':' (เล่นซ้ำ)');
+  const allDone=G.unlockedPieces.length>=LEVELS.length;
+  document.getElementById('unlockNextBtn').textContent = (G.levelIdx>=9||allDone&&firstTime) ? '🏆 ดูผลสำเร็จ!' : 'ด่านต่อไป →';
   show('unlockPop');
 }
 
 function afterUnlock(){
   hide('unlockPop');
-  if(G.levelIdx>=LEVELS.length-1){
+  if(G.levelIdx>=LEVELS.length-1 || document.getElementById('unlockNextBtn').textContent.includes('🏆')){
     document.getElementById('finalCoins').textContent=G.coins;
     updateMenuTemple();
     show('finalPop');
@@ -648,18 +645,25 @@ function updateProgress(){
 function tryMeasure(){
   if(G.state!=='playing')return;
   if(!isAtMeasure())return;
-  G.state='measuring'; G.hintIdx=-1;
   const lv=G.level, m=lv.measure;
+  if(lv.twoPoint && G.twoPointStep===0){
+    G.twoPointStep=1;
+    G.notebook.push({lvl:G.levelIdx+1,name:lv.nameTH,given:'จุดที่ 1: มุมเงย '+m.angle1+'°',ans:'-'});
+    document.getElementById('hudObj').textContent='📒 บันทึกมุม '+m.angle1+'° แล้ว! เดินเข้าใกล้อีก '+m.delta+' ม. ไปจุดที่ 2 (⬥)';
+    return;
+  }
+  G.state='measuring'; G.hintIdx=-1; G.wrong=0; G.submitted=false;
   document.getElementById('mTitle').textContent='📐 '+lv.nameTH;
-  document.getElementById('mGiven').textContent='หา: '+lv.math.find;
+  document.getElementById('mGiven').textContent='โจทย์: '+lv.math.given+' | หา: '+lv.math.find;
   document.getElementById('mFormula').textContent='สูตร: '+lv.math.formula;
   document.getElementById('answerInput').value='';
   document.getElementById('answerFeedback').textContent='';
   document.getElementById('answerFeedback').className='';
   document.getElementById('hintText').textContent='';
   show('measureOverlay');
+  diagCanvas.width=diagCanvas.clientWidth;
+  diagCanvas.height=Math.max(diagCanvas.clientHeight,160);
   drawDiagram();
-  setTimeout(()=>document.getElementById('answerInput').focus(),300);
 }
 
 function closeMeasure(){ G.state='playing'; hide('measureOverlay'); }
@@ -670,27 +674,28 @@ function showHint(){
 }
 
 function checkAnswer(){
-  const v=parseFloat(document.getElementById('answerInput').value);
+  if(G.state!=='measuring'||G.submitted)return;
+  const v=parseFloat(document.getElementById('answerInput').value.replace(',','.'));
   if(isNaN(v)){document.getElementById('answerFeedback').textContent='กรุณากรอกตัวเลข';document.getElementById('answerFeedback').className='wrong';return;}
   const math=G.level.math, diff=Math.abs(v-math.ans);
   if(diff<=math.tol){
     document.getElementById('answerFeedback').textContent='✓ ถูกต้อง! ≈ '+math.ans.toFixed(2)+' เมตร';
     document.getElementById('answerFeedback').className='correct';
+    G.submitted=true;
     G.notebook.push({lvl:G.levelIdx+1,name:G.level.nameTH,given:math.given,ans:v.toFixed(2)});
     setTimeout(()=>{
       hide('measureOverlay');
-      if(G.level.twoPoint && G.twoPointStep===0){
-        G.twoPointStep=1; G.state='playing';
-        document.getElementById('hudObj').textContent='ยอดเยี่ยม! เดินไปวัดจากจุดที่ 2 (⬥)';
-        return;
-      }
       G.goalOpen=true; G.solved=true; G.state='playing';
       if(G.level.hasBridge) G.bridgeBuilt=true;
       document.getElementById('hudObj').textContent='ถูกต้อง! เดินไปยังประตู 🚪';
     },700);
   } else {
-    document.getElementById('answerFeedback').textContent='✗ ยังไม่ถูก... เฉลย: '+G.level.math.steps[G.level.math.steps.length-1];
-    document.getElementById('answerFeedback').className='wrong';
+    G.wrong=(G.wrong||0)+1;
+    const fb=document.getElementById('answerFeedback');
+    fb.className='wrong';
+    fb.textContent = G.wrong>=3
+      ? '✗ ยังไม่ถูก วิธีทำ: '+math.steps.join(' → ')
+      : '✗ ยังไม่ถูก ลองใหม่ หรือกด 💡 ใบ้ (ผิด '+G.wrong+'/3 จะเฉลยวิธีทำ)';
   }
 }
 
@@ -703,7 +708,8 @@ function drawDiagram(){
   dc.fillStyle='#040c04'; dc.fillRect(0,0,W,H);
   const t=m.type;
   if(t==='elevation'||t==='elevation_eye'||t==='over_wall') drawElevDiag(dc,m,lv,W,H);
-  else if(t==='depression'||t==='tower_depression') drawDepDiag(dc,m,lv,W,H);
+  else if(t==='depression') drawDepDiag(dc,m,lv,W,H);
+  else if(t==='tower_depression') drawTowerDiag(dc,m,W,H);
   else if(t==='two_point') drawTwoDiag(dc,m,lv,W,H);
   else if(t==='dual_angle') drawDualDiag(dc,m,lv,W,H);
 }
@@ -716,25 +722,35 @@ function drawElevDiag(dc,m,lv,W,H){
   // Ground
   dc.strokeStyle='#4a7a3a'; dc.lineWidth=2;
   dc.beginPath(); dc.moveTo(30,gY); dc.lineTo(W-20,gY); dc.stroke();
+  // Eye level (exaggerated so it stays visible)
+  let eY=gY;
+  if(m.eyeH){eY=gY-Math.max(m.eyeH*sc,14);
+    dc.strokeStyle='#5a8aaa'; dc.lineWidth=1.5;
+    dc.beginPath(); dc.moveTo(bX,gY); dc.lineTo(bX,eY); dc.stroke();
+    dc.fillStyle='#7ab0d0'; dc.font='11px Georgia';
+    dc.textAlign='right'; dc.fillText('ตา '+m.eyeH+'ม.',bX-10,eY+10);}
+  const topY=eY-hPx;
+  // Wall in front (over_wall)
+  if(m.type==='over_wall'){
+    const wX=bX+dPx/2, wH=10*sc;
+    dc.fillStyle='#5a4a6a'; dc.fillRect(wX-6,gY-wH,12,wH);
+    dc.fillStyle='#a090c0'; dc.font='10px Georgia'; dc.textAlign='center';
+    dc.fillText('กำแพง 10ม.',wX,gY-wH-5);
+    dc.fillStyle='#90cc60';
+    dc.fillText('15 ม.',bX+dPx/4,gY+30); dc.fillText('15 ม.',bX+dPx*3/4,gY+30);
+  }
   // Object
   dc.strokeStyle='#9a8060'; dc.lineWidth=3;
-  dc.beginPath(); dc.moveTo(oX,gY); dc.lineTo(oX,gY-hPx); dc.stroke();
-  dc.fillStyle='#c0a070'; dc.fillRect(oX-7,gY-hPx-7,14,14);
-  // Eye level
-  let eY=gY;
-  if(m.eyeH){const eyePx=m.eyeH*sc; eY=gY-eyePx;
-    dc.strokeStyle='#3a5a8a'; dc.lineWidth=1; dc.setLineDash([4,4]);
-    dc.beginPath(); dc.moveTo(bX-18,eY); dc.lineTo(bX+18,eY); dc.stroke();
-    dc.setLineDash([]); dc.fillStyle='#5a8aaa'; dc.font='10px Georgia';
-    dc.textAlign='right'; dc.fillText(m.eyeH+'ม.',bX-20,eY+4);}
+  dc.beginPath(); dc.moveTo(oX,gY); dc.lineTo(oX,topY); dc.stroke();
+  dc.fillStyle='#c0a070'; dc.fillRect(oX-7,topY-7,14,14);
   // Sight line
   dc.strokeStyle='#d4a843'; dc.lineWidth=2;
-  dc.beginPath(); dc.moveTo(bX,eY); dc.lineTo(oX,gY-hPx); dc.stroke();
+  dc.beginPath(); dc.moveTo(bX,eY); dc.lineTo(oX,topY); dc.stroke();
   // Dashed triangle
   dc.strokeStyle='#5a9c3a'; dc.lineWidth=1; dc.setLineDash([5,4]);
   dc.beginPath(); dc.moveTo(bX,eY); dc.lineTo(oX,eY); dc.stroke();
   dc.strokeStyle='#5a7aaa';
-  dc.beginPath(); dc.moveTo(oX,eY); dc.lineTo(oX,gY-hPx); dc.stroke();
+  dc.beginPath(); dc.moveTo(oX,eY); dc.lineTo(oX,topY); dc.stroke();
   dc.setLineDash([]);
   // Angle arc
   dc.strokeStyle='#d4a843'; dc.lineWidth=2;
@@ -745,12 +761,13 @@ function drawElevDiag(dc,m,lv,W,H){
   dc.fillStyle='#90cc60'; dc.font='12px Georgia'; dc.textAlign='center';
   dc.fillText('d = '+dist+' ม.',bX+dPx/2,gY+18);
   dc.fillStyle='#5a9aff'; dc.font='bold 12px Georgia'; dc.textAlign='left';
-  dc.fillText('h = ?',oX+8,gY-hPx/2);
+  dc.fillText(m.eyeH?'H = ?':'h = ?',oX+8,(gY+topY)/2);
+  dc.fillStyle='#c0a070'; dc.font='11px Georgia'; dc.textAlign='center';
+  dc.fillText(m.obj,oX,topY-12);
   // Person
   pFig(dc,bX,gY-2);
   // Steps
-  drawSteps(dc,lv,W,H);
-}
+  }
 
 function drawDepDiag(dc,m,lv,W,H){
   const angleDeg=m.angle, ht=m.height||40;
@@ -784,8 +801,7 @@ function drawDepDiag(dc,m,lv,W,H){
   dc.fillStyle='#5a9aff'; dc.textAlign='center';
   dc.fillText('d = ?',tX+dPx/2,bY+16);
   pFig(dc,tX,tY);
-  drawSteps(dc,lv,W,H);
-}
+  }
 
 function drawTwoDiag(dc,m,lv,W,H){
   const a1=m.angle1,a2=m.angle2,delta=m.delta;
@@ -827,8 +843,7 @@ function drawTwoDiag(dc,m,lv,W,H){
   dc.fillStyle='#d4a843'; dc.font='10px sans-serif';
   dc.fillText('จุด1',p1X2,gY+28); dc.fillStyle='#5ad4c0';
   dc.fillText('จุด2',p2X2,gY+28);
-  drawSteps(dc,lv,W,H);
-}
+  }
 
 function drawDualDiag(dc,m,lv,W,H){
   const plat=m.platform,aUp=m.angleUp,aDown=m.angleDown;
@@ -869,7 +884,34 @@ function drawDualDiag(dc,m,lv,W,H){
   dc.fillStyle='#5a9aff'; dc.textAlign='left';
   dc.fillText('H=?',pilX+10,gY-(plat+hUp)*sc/2);
   pFig(dc,pX,platY-2);
-  drawSteps(dc,lv,W,H);
+  }
+
+function drawTowerDiag(dc,m,W,H){
+  const hA=m.heightA, d=m.dist, ang=m.angle;
+  const dh=d*Math.tan(ang*Math.PI/180), hB=hA-dh;
+  const sc=Math.min((H-70)/hA,(W-150)/d);
+  const gY=H-30, aX=70, bX=aX+d*sc, aTop=gY-hA*sc, bTop=gY-hB*sc;
+  dc.strokeStyle='#4a7a3a'; dc.lineWidth=2;
+  dc.beginPath(); dc.moveTo(20,gY); dc.lineTo(W-20,gY); dc.stroke();
+  dc.fillStyle='#5a4a3a'; dc.fillRect(aX-12,aTop,24,hA*sc);
+  dc.fillStyle='#6a5a6a'; dc.fillRect(bX-12,bTop,24,hB*sc);
+  // horizontal from A top
+  dc.strokeStyle='#5a9c3a'; dc.lineWidth=1; dc.setLineDash([5,4]);
+  dc.beginPath(); dc.moveTo(aX,aTop); dc.lineTo(bX,aTop); dc.stroke();
+  dc.strokeStyle='#5a7aaa';
+  dc.beginPath(); dc.moveTo(bX,aTop); dc.lineTo(bX,bTop); dc.stroke();
+  dc.setLineDash([]);
+  dc.strokeStyle='#d4a843'; dc.lineWidth=2;
+  dc.beginPath(); dc.moveTo(aX,aTop); dc.lineTo(bX,bTop); dc.stroke();
+  dc.beginPath(); dc.arc(aX,aTop,24,0,ang*Math.PI/180); dc.stroke();
+  dc.fillStyle='#d4a843'; dc.font='bold 13px Georgia'; dc.textAlign='left';
+  dc.fillText(ang+'°',aX+28,aTop+16);
+  dc.fillStyle='#90cc60'; dc.font='12px Georgia'; dc.textAlign='right';
+  dc.fillText('A='+hA+'ม.',aX-16,(gY+aTop)/2);
+  dc.textAlign='center'; dc.fillText('d = '+d+' ม.',(aX+bX)/2,gY+18);
+  dc.fillStyle='#7aa0d0'; dc.textAlign='left'; dc.fillText('Δh',bX+6,(aTop+bTop)/2+4);
+  dc.fillStyle='#5a9aff'; dc.font='bold 12px Georgia'; dc.fillText('hB = ?',bX+16,(gY+bTop)/2);
+  pFig(dc,aX,aTop);
 }
 
 function drawSteps(dc,lv,W,H){
@@ -888,17 +930,23 @@ function pFig(dc,x,y){
 }
 
 // ===== CONTROLS =====
-let moveDir={dx:0,dy:0}, moveTimer=null;
-function padStart(dx,dy,btn){
-  btn.classList.add('pressed');
-  movePlayer(dx,dy);
-  clearInterval(moveTimer);
-  moveTimer=setInterval(()=>movePlayer(dx,dy),200);
-}
+let moveTimer=null;
 function padEnd(btn){
   btn.classList.remove('pressed');
   clearInterval(moveTimer);
 }
+document.querySelectorAll('.dpad-btn[data-dx]').forEach(btn=>{
+  const dx=+btn.dataset.dx, dy=+btn.dataset.dy;
+  btn.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    btn.classList.add('pressed');
+    movePlayer(dx,dy);
+    clearInterval(moveTimer);
+    moveTimer=setInterval(()=>movePlayer(dx,dy),200);
+  });
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev,()=>padEnd(btn)));
+  btn.addEventListener('contextmenu',e=>e.preventDefault());
+});
 // Keyboard
 const keys={};
 document.addEventListener('keydown',e=>{
@@ -914,7 +962,6 @@ document.addEventListener('keydown',e=>{
   if(e.key===' '){e.preventDefault();tryMeasure();}
 });
 document.addEventListener('keyup',e=>{delete keys[e.key];});
-document.getElementById('answerInput').addEventListener('keydown',e=>{if(e.key==='Enter')checkAnswer();});
 
 // ===== UI HELPERS =====
 function show(id){document.getElementById(id).classList.add('show');}
@@ -940,8 +987,8 @@ function updateMenuTemple(){
 
 function startGame(){
   hide('menuScreen');
-  const next=G.unlockedPieces.length<LEVELS.length ? G.unlockedPieces.length : 0;
-  loadLevel(next);
+  const next=LEVELS.findIndex((_,i)=>!G.unlockedPieces.includes(i));
+  loadLevel(next<0?0:next);
 }
 
 function goLevelSelect(){
@@ -1019,7 +1066,7 @@ loadSave();
 
 // ===== GAME LOOP =====
 function loop(){
-  if(G.state==='playing') renderGame();
+  if(G.level && G.state!=='menu') renderGame();
   requestAnimationFrame(loop);
 }
 loop();
